@@ -54,8 +54,8 @@
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <strong>Instant Color Alerts &amp; Auto Rollover</strong><br>
-      Every meter tints independently by remaining capacity — <strong>green</strong> (&gt;50%), <strong>orange</strong> (21–50%), and <strong>red</strong> (&le;20%) — with live countdowns and automatic window rollover when reset timestamps pass.
+      <strong>Instant Color Alerts, Pace ETA &amp; Notifications</strong><br>
+      Every meter tints independently by remaining capacity — <strong>green</strong> (&gt;50%), <strong>orange</strong> (21–50%), and <strong>red</strong> (&le;20%) — with live countdowns, burn-rate pace ETA, automatic rollover, and opt-in macOS alerts on low quota or resets.
     </td>
     <td width="50%" valign="top">
       <strong>Built for Notched Bars &amp; Ice</strong><br>
@@ -195,6 +195,9 @@ open dist/QuotaBar.app
 
 # Build and install to ~/Applications/QuotaBar.app
 ./scripts/build-app.sh --install
+
+# Package DMG, ZIP, SHA256SUMS.txt, and Homebrew Cask (dist/release/)
+./scripts/release.sh 1.0.0
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for engineering guidelines and PR conventions.

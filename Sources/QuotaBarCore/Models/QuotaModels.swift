@@ -109,6 +109,62 @@ public struct QuotaWindow: Codable, Equatable, Identifiable, Sendable {
         return "No reset timer"
     }
 
+    /// Standard rolling window duration in seconds for pace estimation.
+    public var nominalDuration: TimeInterval? {
+        switch kind {
+        case .session: return 5 * 3600
+        case .weekly: return 7 * 86_400
+        case .pool, .credits: return nil
+        }
+    }
+
+    public enum PaceStatus: Equatable, Sendable {
+        case willExhaust(etaSeconds: TimeInterval)
+        case onPace
+    }
+
+    /// Computes whether the current burn pace will exhaust quota before `resetsAt`.
+    /// Requires >= 8% used and >= 5 minutes elapsed so early-window jitter never triggers noise.
+    public func paceStatus(at now: Date = Date()) -> PaceStatus? {
+        guard !isUntouched,
+              !isExpired(at: now),
+              let resetsAt,
+              let totalDuration = nominalDuration,
+              usedFraction >= 0.08,
+              usedFraction < 0.999 else {
+            return nil
+        }
+
+        let remainingTime = resetsAt.timeIntervalSince(now)
+        let elapsedTime = totalDuration - remainingTime
+        guard remainingTime > 60, elapsedTime >= 300 else {
+            return nil
+        }
+
+        let burnRatePerSec = usedFraction / elapsedTime
+        guard burnRatePerSec > 0 else { return nil }
+        let remainingFraction = max(0, 1.0 - usedFraction)
+        let etaToZero = remainingFraction / burnRatePerSec
+
+        if etaToZero < remainingTime * 0.92 {
+            return .willExhaust(etaSeconds: etaToZero)
+        }
+        if usedFraction >= 0.25 {
+            return .onPace
+        }
+        return nil
+    }
+
+    public func paceSummaryText(at now: Date = Date()) -> String? {
+        guard let status = paceStatus(at: now) else { return nil }
+        switch status {
+        case .willExhaust(let eta):
+            return "~\(Self.formatDuration(eta)) at pace"
+        case .onPace:
+            return "On pace"
+        }
+    }
+
     public static func formatDuration(_ seconds: TimeInterval) -> String {
         let totalMinutes = Int(ceil(seconds / 60.0))
         if totalMinutes <= 1 {
@@ -292,6 +348,7 @@ public struct QuotaBarSettings: Codable, Equatable, Sendable {
     public var showClaudeInMenuBar: Bool = true
     public var showAntigravityInMenuBar: Bool = true
     public var showActiveSessionStrip: Bool = true
+    public var enableQuotaNotifications: Bool = false
     public var demoPreviewMode: Bool = false
     public var chainedClaudeStatusLineCommand: String? = nil
 
@@ -320,6 +377,7 @@ public struct QuotaBarSettings: Codable, Equatable, Sendable {
         self.showClaudeInMenuBar = try c.decodeIfPresent(Bool.self, forKey: .showClaudeInMenuBar) ?? true
         self.showAntigravityInMenuBar = try c.decodeIfPresent(Bool.self, forKey: .showAntigravityInMenuBar) ?? true
         self.showActiveSessionStrip = try c.decodeIfPresent(Bool.self, forKey: .showActiveSessionStrip) ?? true
+        self.enableQuotaNotifications = try c.decodeIfPresent(Bool.self, forKey: .enableQuotaNotifications) ?? false
         self.demoPreviewMode = try c.decodeIfPresent(Bool.self, forKey: .demoPreviewMode) ?? false
         self.chainedClaudeStatusLineCommand = try c.decodeIfPresent(String.self, forKey: .chainedClaudeStatusLineCommand)
     }

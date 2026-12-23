@@ -74,6 +74,18 @@ struct SettingsView: View {
                 Toggle("Color alerts (<= \(coordinator.settings.warningThresholdPercent)% orange, <= \(coordinator.settings.criticalThresholdPercent)% red)", isOn: $coordinator.settings.useSemanticColors)
                     .font(.caption)
 
+                Toggle("Notify on low quota & window resets", isOn: Binding(
+                    get: { coordinator.settings.enableQuotaNotifications },
+                    set: { newValue in
+                        coordinator.settings.enableQuotaNotifications = newValue
+                        if newValue {
+                            NotificationDelivery.requestPermissionIfNeeded()
+                            onShowToast("macOS quota notifications enabled")
+                        }
+                    }
+                ))
+                .font(.caption)
+
                 HStack(spacing: 12) {
                     Toggle("Active session strip", isOn: $coordinator.settings.showActiveSessionStrip)
                         .font(.caption)

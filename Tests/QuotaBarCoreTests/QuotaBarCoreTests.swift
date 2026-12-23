@@ -381,4 +381,77 @@ struct QuotaBarCoreTests {
         #expect(snap.primaryWindow?.remainingPercent() == 76)
         #expect(snap.primaryWindow?.countdownText() == "Resets 4pm (UTC)")
     }
+
+    @Test("Computes burn-rate pace ETA accurately without early-window noise")
+    func computesBurnRatePaceETA() {
+        let now = Date(timeIntervalSince1970: 1_766_500_000)
+
+        // 5h window: 1h elapsed, 4h remaining, 50% already burned -> will exhaust in ~1h!
+        let fastBurn = QuotaWindow(
+            id: "five_hour",
+            label: "5-Hour Session",
+            kind: .session,
+            usedFraction: 0.50,
+            resetsAt: now.addingTimeInterval(4 * 3600)
+        )
+        #expect(fastBurn.paceSummaryText(at: now) == "~1h at pace")
+
+        // 5h window: 3h elapsed, 2h remaining, 30% burned -> on pace!
+        let steadyBurn = QuotaWindow(
+            id: "five_hour",
+            label: "5-Hour Session",
+            kind: .session,
+            usedFraction: 0.30,
+            resetsAt: now.addingTimeInterval(2 * 3600)
+        )
+        #expect(steadyBurn.paceStatus(at: now) == .onPace)
+        #expect(steadyBurn.paceSummaryText(at: now) == "On pace")
+
+        // Early-window noise suppression (< 5 min elapsed) -> returns nil
+        let earlyBurn = QuotaWindow(
+            id: "five_hour",
+            label: "5-Hour Session",
+            kind: .session,
+            usedFraction: 0.15,
+            resetsAt: now.addingTimeInterval(5 * 3600 - 120)
+        )
+        #expect(earlyBurn.paceStatus(at: now) == nil)
+    }
+
+    @Test("QuotaAlertTracker fires low-quota and reset alerts once without spamming")
+    func firesAlertsOncePerWindow() {
+        let now = Date(timeIntervalSince1970: 1_766_500_000)
+        let resetAt = now.addingTimeInterval(3600)
+        var tracker = QuotaAlertTracker()
+        let settings = QuotaBarSettings()
+
+        let lowSnap = ProviderSnapshot(
+            provider: .claude,
+            status: .ready,
+            sourceLabel: "StatusLine Live",
+            windows: [
+                QuotaWindow(id: "five_hour", label: "5-Hour Session", kind: .session, usedFraction: 0.85, resetsAt: resetAt)
+            ],
+            fetchedAt: now
+        )
+
+        // First evaluation triggers low-quota alert (15% <= 20%)
+        let firstEvents = tracker.evaluate(snapshot: lowSnap, settings: settings, now: now)
+        #expect(firstEvents.count == 1)
+        #expect(firstEvents.first?.kind == .lowQuota)
+
+        // Repeating evaluation in same window produces zero duplicate alerts
+        let secondEvents = tracker.evaluate(snapshot: lowSnap, settings: settings, now: now.addingTimeInterval(60))
+        #expect(secondEvents.isEmpty)
+
+        // Passing resetsAt triggers a single window-reset alert
+        let afterReset = resetAt.addingTimeInterval(15)
+        let resetEvents = tracker.evaluate(snapshot: lowSnap, settings: settings, now: afterReset)
+        #expect(resetEvents.count == 1)
+        #expect(resetEvents.first?.kind == .windowReset)
+
+        // Repeating after reset produces zero duplicate alerts
+        let repeatReset = tracker.evaluate(snapshot: lowSnap, settings: settings, now: afterReset.addingTimeInterval(30))
+        #expect(repeatReset.isEmpty)
+    }
 }

@@ -13,6 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var appearanceObservation: NSKeyValueObservation?
     private var lastRenderKey: MenuBarRenderKey?
     private var lastTooltip: String?
+    private var alertTracker = QuotaAlertTracker()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         setupStatusItem()
@@ -98,6 +99,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if tooltip != lastTooltip {
             lastTooltip = tooltip
             button.toolTip = tooltip
+        }
+
+        if coordinator.settings.enableQuotaNotifications {
+            let claudeEvents = alertTracker.evaluate(
+                snapshot: coordinator.claudeSnapshot,
+                settings: coordinator.settings,
+                now: coordinator.now
+            )
+            let agyEvents = alertTracker.evaluate(
+                snapshot: coordinator.antigravitySnapshot,
+                settings: coordinator.settings,
+                now: coordinator.now
+            )
+            NotificationDelivery.post(claudeEvents + agyEvents)
         }
     }
 

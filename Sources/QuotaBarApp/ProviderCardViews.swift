@@ -308,10 +308,19 @@ struct QuotaMeterRow: View {
             }
             .frame(height: 5.5)
 
-            HStack {
+            HStack(spacing: 6) {
                 Text(window.countdownText(at: now))
                     .font(.system(size: 10).monospacedDigit())
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
+
+                if let pace = window.paceSummaryText(at: now),
+                   let paceStatus = window.paceStatus(at: now) {
+                    Text("· \(pace)")
+                        .font(.system(size: 10, weight: paceStatus == .onPace ? .regular : .medium).monospacedDigit())
+                        .foregroundStyle(paceStatus == .onPace ? Color.secondary.opacity(0.75) : Color(red: 0.96, green: 0.56, blue: 0.08))
+                        .lineLimit(1)
+                }
 
                 Spacer()
 
