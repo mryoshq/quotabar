@@ -51,7 +51,13 @@ cask "${SLUG}" do
   desc "Native macOS menu bar tracker for Claude Code and Google Antigravity quotas"
   homepage "https://github.com/mryoshq/${SLUG}"
 
-  depends_on macos: ">= :sonoma"
+  livecheck do
+    url :url
+    strategy :github_latest
+  end
+
+  depends_on macos: :sonoma
+  depends_on arch: :arm64
 
   app "${APP_NAME}.app"
   binary "#{appdir}/${APP_NAME}.app/Contents/MacOS/quotabar-cli"
@@ -59,6 +65,15 @@ cask "${SLUG}" do
   zap trash: [
     "~/Library/Application Support/QuotaBar",
   ]
+
+  caveats <<~EOS
+    QuotaBar is open-source and ad-hoc signed (not notarized with an Apple Developer ID).
+    If macOS Gatekeeper blocks first launch, clear the quarantine attribute once:
+      xattr -dr com.apple.quarantine /Applications/QuotaBar.app
+
+    To enable live zero-token-burn Claude Code quota streaming, open QuotaBar -> Settings -> Install Bridge
+    (or run \`quotabar-cli install-claude-hook\`).
+  EOS
 end
 EOF
 

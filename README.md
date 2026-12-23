@@ -13,6 +13,7 @@
 </p>
 
 <p>
+  <a href="https://github.com/mryoshq/quotabar/releases/latest"><img alt="Release v1.0.0" src="https://img.shields.io/badge/Release-v1.0.0-0ea5e9?style=flat-square"></a>
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-0f172a?style=flat-square&logo=apple&logoColor=white">
   <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6.0-f05138?style=flat-square&logo=swift&logoColor=white">
   <img alt="Zero Dependencies" src="https://img.shields.io/badge/Dependencies-0-06b6d4?style=flat-square">
@@ -58,8 +59,8 @@
       Every meter tints independently by remaining capacity — <strong>green</strong> (&gt;50%), <strong>orange</strong> (21–50%), and <strong>red</strong> (&le;20%) — with live countdowns, burn-rate pace ETA, automatic rollover, and opt-in macOS alerts on low quota or resets.
     </td>
     <td width="50%" valign="top">
-      <strong>Built for Notched Bars &amp; Ice</strong><br>
-      Persistent <code>autosaveName</code>, deduplicated pre-rasterized <code>2x</code> Retina icons, and <code>Command</code>-drag passthrough ensure smooth reordering in native macOS and menu bar managers like <strong>Ice</strong>.
+      <strong>Built for Notched Bars &amp; Klean / Ice</strong><br>
+      Persistent <code>autosaveName</code>, deduplicated pre-rasterized <code>2x</code> Retina icons, and <code>Command</code>-drag passthrough ensure smooth reordering in native macOS and menu bar managers like <a href="https://github.com/mryoshq/klean"><strong>Klean</strong></a> and <strong>Ice</strong>.
     </td>
   </tr>
 </table>
@@ -87,7 +88,23 @@ Pick how much information lives in your menu bar — from full dual-window telem
 
 ## Quick Start
 
-Requires **macOS 14 (Sonoma)+** and Apple Command Line Tools (`xcode-select --install`).
+Requires **macOS 14 (Sonoma)+** (Apple Silicon).
+
+### Install via Homebrew (Recommended)
+
+```bash
+brew install --cask mryoshq/tap/quotabar
+```
+
+This installs `/Applications/QuotaBar.app` and links `quotabar-cli` into your `PATH`.
+
+*(If Homebrew prompts about third-party tap trust, run `brew trust mryoshq/tap` first. Because QuotaBar is open-source and ad-hoc signed, if macOS Gatekeeper flags first launch, clear quarantine once with `xattr -dr com.apple.quarantine /Applications/QuotaBar.app`.)*
+
+You can also download `QuotaBar-1.0.0-arm64.dmg` directly from [GitHub Releases](https://github.com/mryoshq/quotabar/releases/latest).
+
+### Build From Source
+
+Requires Apple Command Line Tools (`xcode-select --install`) — no Xcode IDE needed:
 
 ```bash
 git clone https://github.com/mryoshq/quotabar.git
@@ -96,7 +113,7 @@ cd quotabar
 open ~/Applications/QuotaBar.app
 ```
 
-> **Tip**: Running from `~/Applications/QuotaBar.app` enables the **Launch QuotaBar at login** toggle in Settings (`SMAppService`).
+> **Tip**: Running from `/Applications/QuotaBar.app` or `~/Applications/QuotaBar.app` enables the **Launch QuotaBar at login** toggle in Settings (`SMAppService`).
 
 ---
 
