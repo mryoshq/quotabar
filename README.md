@@ -1,49 +1,93 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/quotabar-horizontal-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="assets/brand/quotabar-horizontal-light-transparent.png">
-    <img alt="QuotaBar" src="assets/brand/quotabar-horizontal-dark.png" width="460">
-  </picture>
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/quotabar-horizontal-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/brand/quotabar-horizontal-light-transparent.png">
+  <img alt="QuotaBar" src="assets/brand/quotabar-horizontal-dark.png" width="400">
+</picture>
+
+<h3>Your Claude Code &amp; Google Antigravity limits, always one glance away.</h3>
+
+<p>
+  A native macOS menu bar tracker inspired by CodexBar — built in pure Swift with zero dependencies, zero credential storage, and zero token burn.
 </p>
 
-<p align="center">
-  <strong>Native macOS menu bar tracker for Claude Code and Google Antigravity quotas, reset countdowns, and active sessions.</strong>
+<p>
+  <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-0f172a?style=flat-square&logo=apple&logoColor=white">
+  <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6.0-f05138?style=flat-square&logo=swift&logoColor=white">
+  <img alt="Zero Dependencies" src="https://img.shields.io/badge/Dependencies-0-06b6d4?style=flat-square">
+  <img alt="App Size" src="https://img.shields.io/badge/Bundle-~2%20MB-6366f1?style=flat-square">
+  <img alt="License MIT" src="https://img.shields.io/badge/License-MIT-22c55e?style=flat-square">
 </p>
 
-<p align="center">
-  <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-111827?style=flat-square&logo=apple&logoColor=white">
-  <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6.0-F05138?style=flat-square&logo=swift&logoColor=white">
-  <img alt="Zero Dependencies" src="https://img.shields.io/badge/Dependencies-0-0EA5E9?style=flat-square">
-  <img alt="License MIT" src="https://img.shields.io/badge/License-MIT-22C55E?style=flat-square">
+<p>
+  <a href="#showcase">Showcase</a> &middot;
+  <a href="#menu-bar-styles">Menu Bar Styles</a> &middot;
+  <a href="#quick-start">Quick Start</a> &middot;
+  <a href="#provider-setup">Provider Setup</a> &middot;
+  <a href="#companion-cli">CLI</a> &middot;
+  <a href="#privacy--security">Privacy</a>
 </p>
+
+</div>
 
 ---
 
-## Overview
+## Showcase
 
-**QuotaBar** sits quietly in your macOS menu bar (`LSUIElement`, no Dock icon) and surfaces live remaining capacity, rolling reset timers, and active coding session telemetry for **Claude Code** and **Google Antigravity** — built in pure Swift with zero third-party dependencies, zero credential storage, and zero extra token consumption.
+<div align="center">
+  <img alt="QuotaBar Dashboard, Settings, and live macOS menu bar" src="assets/screenshots/hero-showcase.png" width="880">
+</div>
 
-### Key Capabilities
+<br>
 
-| Area | Details |
-| :--- | :--- |
-| **Native Footprint** | Pure Swift 6 (`Foundation`, `AppKit`, `SwiftUI`, `ServiceManagement`). Compiles cleanly with Apple Command Line Tools (`~2 MB` `.app` bundle, no Electron or runtime bloat). |
-| **Menu Bar Display** | CodexBar-inspired dual stacked micro-bars (top = 5-hour session, bottom = 7-day weekly) across `Bars + %`, `Bars`, `Text`, or minimal `Logo`-only mode (shows the QuotaBar Q-gauge only when usage bars are hidden). |
-| **Color Alerts** | Per-bar semantic thresholds: green (`> 50%`), orange (`21% - 50%`), and red (`<= 20%`) remaining, switchable between `Remaining` and `Used` views. |
-| **Claude Code Integration** | Official `statusLine` telemetry bridge capturing `five_hour` / `seven_day` rate limits, active model, context window %, workspace, and session cost with automatic `~/.claude/settings.json` backup and chaining of any existing statusline. Includes an opt-in manual `/usage` PTY probe. |
-| **Antigravity Integration** | Auto-discovers `agy` (including bundled app helpers) and polls official `agy usage --json` on a configurable schedule. Groups Gemini and third-party model pools cleanly and handles Google Workspace informational tiers. |
-| **Menu Bar Manager Safe** | Persistent `autosaveName`, deduplicated pre-rasterized `2x` Retina icon rendering, and `Command`-drag passthrough for seamless use with **Ice** and native macOS reordering. |
-| **Companion CLI** | Bundles `quotabar-cli` for terminal dashboards, tmux/statuslines, JSON export, and hook lifecycle management. |
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Native &amp; Featherweight</strong><br>
+      Pure Swift 6 (<code>AppKit</code> + <code>SwiftUI</code>) with zero third-party packages. Compiles in seconds with Apple Command Line Tools into a <code>~2 MB</code> menu bar agent with no Dock icon and no Electron overhead.
+    </td>
+    <td width="50%" valign="top">
+      <strong>Zero Token Burn &amp; Zero Passwords</strong><br>
+      Streams live limits from Claude Code's official <code>statusLine</code> hook and polls Antigravity's official <code>agy usage --json</code>. Never scrapes browser cookies or extracts Keychain credentials.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Instant Color Alerts &amp; Auto Rollover</strong><br>
+      Every meter tints independently by remaining capacity — <strong>green</strong> (&gt;50%), <strong>orange</strong> (21–50%), and <strong>red</strong> (&le;20%) — with live countdowns and automatic window rollover when reset timestamps pass.
+    </td>
+    <td width="50%" valign="top">
+      <strong>Built for Notched Bars &amp; Ice</strong><br>
+      Persistent <code>autosaveName</code>, deduplicated pre-rasterized <code>2x</code> Retina icons, and <code>Command</code>-drag passthrough ensure smooth reordering in native macOS and menu bar managers like <strong>Ice</strong>.
+    </td>
+  </tr>
+</table>
+
+---
+
+## Menu Bar Styles
+
+Pick how much information lives in your menu bar — from full dual-window telemetry to a single minimal Q-gauge icon:
+
+<div align="center">
+  <img alt="QuotaBar Menu Bar Styles: Bars + %, Bars, Text, and Logo" src="assets/screenshots/menubar-styles.png" width="880">
+</div>
+
+<br>
+
+| Style | What Shows in the Menu Bar | Best For |
+| :--- | :--- | :--- |
+| **`Bars + %`** | Stacked dual micro-bars (top = 5h session, bottom = 7d weekly) + primary `%` | Instant numeric & visual awareness across both providers |
+| **`Bars`** | Stacked dual micro-bars only (no text, no logo) | Crowded notched MacBook menu bars |
+| **`Text`** | Compact tabular percentages (`C 92% \| A 18%`) | Minimal numeric readout |
+| **`Logo`** | Centered Retina Q-gauge icon only (auto-tints orange/red on low quota) | Zero visual clutter; also activates automatically if both provider toggles are off |
 
 ---
 
 ## Quick Start
 
-### Requirements
-- macOS 14 (Sonoma) or newer
-- Apple Command Line Tools (`xcode-select --install`) or Xcode with Swift 6+
-
-### Build & Install
+Requires **macOS 14 (Sonoma)+** and Apple Command Line Tools (`xcode-select --install`).
 
 ```bash
 git clone https://github.com/mryoshq/quotabar.git
@@ -52,20 +96,20 @@ cd quotabar
 open ~/Applications/QuotaBar.app
 ```
 
-Running from `~/Applications/QuotaBar.app` also unlocks **Launch QuotaBar at login** inside Settings.
+> **Tip**: Running from `~/Applications/QuotaBar.app` enables the **Launch QuotaBar at login** toggle in Settings (`SMAppService`).
 
 ---
 
 ## Provider Setup
 
-### 1. Claude Code (Zero Token Burn)
-1. Click QuotaBar in your menu bar and open **Settings** (gear icon) -> **Install Bridge** (or run `quotabar-cli install-claude-hook`).
-2. QuotaBar backs up `~/.claude/settings.json` to `~/Library/Application Support/QuotaBar/backups/`, installs `~/.claude/quotabar-statusline.sh`, and preserves/chains any existing `statusLine` command.
-3. Start a new `claude` terminal session — every response streams live 5-hour/7-day limits and session metadata into QuotaBar automatically.
-4. Optional: click the terminal icon in the Claude card header to run an on-demand local PTY `/usage` check without waiting for a turn.
+### Claude Code
+1. Open QuotaBar -> **Settings** (gear icon) -> click **Install Bridge** (or run `quotabar-cli install-claude-hook`).
+2. QuotaBar backs up `~/.claude/settings.json` automatically, writes `~/.claude/quotabar-statusline.sh`, and **chains any existing `statusLine` command** so your current terminal bar keeps working untouched.
+3. Open a fresh `claude` terminal session — every turn streams live `five_hour` & `seven_day` limits, active model, context window %, workspace, and session cost into QuotaBar at zero extra cost.
+4. Need a refresh before sending a message? Click the **terminal icon** on the Claude card for an opt-in, bounded local PTY `/usage` check.
 
-### 2. Google Antigravity (`agy` CLI)
-QuotaBar automatically detects `agy` on your `PATH`, Homebrew, `~/.local/bin`, or bundled app helpers (`/Applications/Gemini.app/Contents/Helpers/agy`, `/Applications/Antigravity.app/...`).
+### Google Antigravity
+QuotaBar auto-discovers `agy` across `PATH`, Homebrew, `~/.local/bin`, and bundled app helpers (`/Applications/Gemini.app/Contents/Helpers/agy`, `/Applications/Antigravity.app/...`), grouping **Gemini Models** and **Claude and GPT models** cleanly.
 
 If `agy` is not installed yet:
 ```bash
@@ -75,65 +119,91 @@ agy
 
 ---
 
-## Companion CLI (`quotabar-cli`)
+## Companion CLI
 
-`quotabar-cli` is bundled inside `QuotaBar.app/Contents/MacOS/quotabar-cli`:
+`quotabar-cli` ships inside the app bundle for scripts, tmux bars, Raycast, and debugging:
 
 ```bash
-# Human-readable status for both providers
+# Unified dashboard in your terminal
 ~/Applications/QuotaBar.app/Contents/MacOS/quotabar-cli status
 
-# Unified JSON output (ideal for scripts, Raycast, or tmux)
+# Machine-readable JSON output for both providers
 ~/Applications/QuotaBar.app/Contents/MacOS/quotabar-cli status --json
 
-# Probe individual providers directly
+# Probe providers individually or inspect discovered paths
 ~/Applications/QuotaBar.app/Contents/MacOS/quotabar-cli probe-agy --json
 ~/Applications/QuotaBar.app/Contents/MacOS/quotabar-cli probe-claude --json
+~/Applications/QuotaBar.app/Contents/MacOS/quotabar-cli paths
 
-# Manage the non-destructive Claude Code statusLine bridge
+# Install / cleanly uninstall the Claude statusLine bridge
 ~/Applications/QuotaBar.app/Contents/MacOS/quotabar-cli install-claude-hook
 ~/Applications/QuotaBar.app/Contents/MacOS/quotabar-cli uninstall-claude-hook
-
-# Print discovered CLI binaries and data paths
-~/Applications/QuotaBar.app/Contents/MacOS/quotabar-cli paths
 ```
 
 ---
 
-## Architecture
+## Privacy & Security
+
+- **Zero credentials handled**: QuotaBar never asks for passwords, never touches browser cookies, and never reads OAuth tokens from macOS Keychain.
+- **Zero outbound networking**: The app itself makes no HTTP requests — it only reads local owner-only snapshots and invokes your already-authenticated local CLIs (`agy` / `claude`).
+- **Locked-down local files**: Settings, backups, and snapshots are stored atomically inside `~/Library/Application Support/QuotaBar/` (`0700` directory, `0600` files).
+
+---
+
+<details>
+<summary><strong>Architecture &amp; Project Structure</strong></summary>
+
+<br>
 
 ```text
 quotabar/
-├── Package.swift                  # SwiftPM multi-target manifest (0 external deps)
+├── Package.swift                  # SwiftPM manifest (macOS 14+, Swift 6, 0 external deps)
 ├── Sources/
-│   ├── QuotaBarCore/              # Shared Sendable models, providers, parsers & hook manager
+│   ├── QuotaBarCore/              # Shared Sendable engine for App + CLI
 │   │   ├── Models/                # QuotaModels, AppPaths, SettingsStore
 │   │   ├── Providers/             # AntigravityProvider, ClaudeSnapshotProvider, ClaudePTYProbe, ProviderCoordinator
-│   │   └── Setup/                 # ClaudeHookManager (atomic install, backup & command chaining)
-│   ├── QuotaBarApp/               # Native macOS menu bar agent (AppKit + SwiftUI)
-│   │   ├── BrandAssets.swift      # Cached Retina icon & brand mark loader
+│   │   └── Setup/                 # ClaudeHookManager (atomic install, backup & chaining)
+│   ├── QuotaBarApp/               # Native menu bar agent (AppKit + SwiftUI)
+│   │   ├── BrandAssets.swift      # Cached Retina Q-gauge & wordmark loader
 │   │   ├── MenuBarIconRenderer.swift
 │   │   ├── AppDelegate.swift
 │   │   ├── PopoverView.swift
 │   │   ├── ProviderCardViews.swift
 │   │   └── SettingsView.swift
-│   └── QuotaBarCLI/               # Companion CLI executable (`quotabar-cli`)
-├── Tests/QuotaBarCoreTests/       # Swift Testing unit suite
-├── assets/brand/                  # macOS .icns, light/dark wordmarks, OG banner & SVGs
+│   └── QuotaBarCLI/               # Companion CLI (`quotabar-cli`)
+├── Tests/QuotaBarCoreTests/       # Swift Testing unit suite (parsers, rollover, hook chaining)
+├── assets/
+│   ├── brand/                     # QuotaBar.icns, wordmarks, transparent marks, OG preview & SVGs
+│   └── screenshots/               # Retina showcase renders
 └── scripts/build-app.sh           # Release build, .app packaging & ad-hoc codesigning
 ```
 
-## Privacy & Security
+</details>
 
-- **Zero credential storage**: QuotaBar never stores passwords, never reads browser cookies, and never extracts OAuth tokens from macOS Keychain.
-- **Zero network calls**: All provider telemetry comes strictly from your local `agy` CLI and Claude Code's official `statusLine` hook.
-- **Owner-only local state**: Configuration and snapshots live under `~/Library/Application Support/QuotaBar/` (`0700` directory, `0600` atomic snapshots).
+<details>
+<summary><strong>Development &amp; Testing</strong></summary>
 
-## Development & Testing
+<br>
 
 ```bash
+# Run the Swift Testing suite
 swift test
+
+# Build dist/QuotaBar.app locally (without overwriting ~/Applications)
 ./scripts/build-app.sh
+open dist/QuotaBar.app
+
+# Build and install to ~/Applications/QuotaBar.app
+./scripts/build-app.sh --install
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines. Licensed under the [MIT License](LICENSE).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for engineering guidelines and PR conventions.
+
+</details>
+
+---
+
+<div align="center">
+  <img alt="QuotaBar Mark" src="assets/brand/quotabar-mark-256px.png" width="32"><br>
+  <sub>Released under the <a href="LICENSE">MIT License</a>.</sub>
+</div>
