@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+DIST_DIR="$ROOT_DIR/dist"
+APP_BUNDLE="$DIST_DIR/QuotaBar.app"
+CONTENTS_DIR="$APP_BUNDLE/Contents"
+MACOS_DIR="$CONTENTS_DIR/MacOS"
+RESOURCES_DIR="$CONTENTS_DIR/Resources"
+
+INSTALL_APP=0
+for arg in "$@"; do
+  case "$arg" in
+    --install) INSTALL_APP=1 ;;
+  esac
+done
+
+echo "Building QuotaBarApp and quotabar-cli (release)..."
+cd "$ROOT_DIR"
+# shellcheck disable=SC2086
+swift build -c release ${SWIFT_BUILD_EXTRA_FLAGS:-}
+
+# shellcheck disable=SC2086
+BIN_DIR="$(swift build -c release ${SWIFT_BUILD_EXTRA_FLAGS:-} --show-bin-path)"
+APP_BIN="$BIN_DIR/QuotaBarApp"
+CLI_BIN="$BIN_DIR/quotabar-cli"
+
+if [ ! -x "$APP_BIN" ]; then
+  echo "Error: compiled QuotaBarApp not found at $APP_BIN" >&2
+  exit 1
+fi
+
+echo "Packaging $APP_BUNDLE..."
+rm -rf "$APP_BUNDLE"
+mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
+
+cp "$APP_BIN" "$MACOS_DIR/QuotaBarApp"
+if [ -x "$CLI_BIN" ]; then
+  cp "$CLI_BIN" "$MACOS_DIR/quotabar-cli"
+fi
+
+cat > "$CONTENTS_DIR/Info.plist" << 'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundleExecutable</key>
+    <string>QuotaBarApp</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.local.quotabar</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>QuotaBar</string>
+    <key>CFBundleDisplayName</key>
+    <string>QuotaBar</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>14.0</string>
+    <key>LSUIElement</key>
+    <true/>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSSupportsAutomaticGraphicsSwitching</key>
+    <true/>
+</dict>
+</plist>
+EOF
+
+if command -v codesign >/dev/null 2>&1; then
+  echo "Applying ad-hoc signature..."
+  codesign --force --deep --sign - "$APP_BUNDLE"
+fi
+
+echo "Built bundle: $APP_BUNDLE"
+
+if [ "$INSTALL_APP" -eq 1 ]; then
+  DEST="$HOME/Applications/QuotaBar.app"
+  mkdir -p "$HOME/Applications"
+  rm -rf "$DEST"
+  cp -R "$APP_BUNDLE" "$DEST"
+  echo "Installed to: $DEST"
+fi
