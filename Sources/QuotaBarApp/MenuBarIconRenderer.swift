@@ -16,7 +16,7 @@ struct MenuBarSegmentKey: Equatable, Sendable {
 struct MenuBarRenderKey: Equatable, Sendable {
     let segments: [MenuBarSegmentKey]
     let displayStyle: MenuBarDisplayStyle
-    let showBrandIcon: Bool
+    let logoOnlyAlert: AlertLevel
     let useSemanticColors: Bool
     let isDarkAppearance: Bool
 }
@@ -32,21 +32,26 @@ enum MenuBarIconRenderer {
     ) -> MenuBarRenderKey {
         var segments: [MenuBarSegmentKey] = []
 
-        if settings.showClaudeInMenuBar {
-            segments.append(makeSegment(snapshot: claude, settings: settings, now: now))
+        if settings.displayStyle != .iconOnly {
+            if settings.showClaudeInMenuBar {
+                segments.append(makeSegment(snapshot: claude, settings: settings, now: now))
+            }
+            if settings.showAntigravityInMenuBar {
+                segments.append(makeSegment(snapshot: antigravity, settings: settings, now: now))
+            }
         }
-        if settings.showAntigravityInMenuBar {
-            segments.append(makeSegment(snapshot: antigravity, settings: settings, now: now))
-        }
-        if segments.isEmpty {
-            segments.append(makeSegment(snapshot: claude, settings: settings, now: now))
-        }
+
+        let tightestRemaining = [
+            claude.tightestRemainingFraction(at: now),
+            antigravity.tightestRemainingFraction(at: now)
+        ].compactMap { $0 }.min()
+        let logoOnlyAlert = settings.alertLevel(for: tightestRemaining)
 
         let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
         return MenuBarRenderKey(
             segments: segments,
             displayStyle: settings.displayStyle,
-            showBrandIcon: settings.showBrandIconInMenuBar,
+            logoOnlyAlert: logoOnlyAlert,
             useSemanticColors: settings.useSemanticColors,
             isDarkAppearance: isDark
         )
@@ -57,19 +62,22 @@ enum MenuBarIconRenderer {
         appearance: NSAppearance
     ) -> NSImage {
         let segments = key.segments
+        let showLogoOnly = key.displayStyle == .iconOnly || segments.isEmpty
+        if showLogoOnly {
+            return renderLogoOnly(key: key, appearance: appearance)
+        }
+
         let hasAlertColor = key.useSemanticColors && segments.contains { $0.alert == .warning || $0.alert == .critical }
         let useTemplate = !hasAlertColor
 
         let height: CGFloat = 22.0
         let horizontalPad: CGFloat = 3.0
         let dividerWidth: CGFloat = 7.0
-        let brandIcon = key.showBrandIcon ? BrandAssets.loadMenuBarTemplateIcon(pointSize: 14.5) : nil
-        let brandIconSlot: CGFloat = brandIcon != nil ? 19.0 : 0.0
 
         let segmentWidths = segments.map { widthForSegment($0, style: key.displayStyle) }
         let totalSegmentsWidth = segmentWidths.reduce(0, +)
         let dividersTotal = CGFloat(max(0, segments.count - 1)) * dividerWidth
-        let totalWidth = max(24.0, ceil(horizontalPad * 2 + brandIconSlot + totalSegmentsWidth + dividersTotal))
+        let totalWidth = max(24.0, ceil(horizontalPad * 2 + totalSegmentsWidth + dividersTotal))
 
         let size = NSSize(width: totalWidth, height: height)
         let scale: CGFloat = 2.0
@@ -103,19 +111,6 @@ enum MenuBarIconRenderer {
                 let baseInk: NSColor = useTemplate ? .black : (key.isDarkAppearance ? .white : .black)
                 var cursorX = horizontalPad
 
-                if let brandIcon {
-                    let iconSize = brandIcon.size
-                    let iconY = floor((height - iconSize.height) / 2.0)
-                    let iconRect = NSRect(x: cursorX, y: iconY, width: iconSize.width, height: iconSize.height)
-                    if useTemplate {
-                        brandIcon.draw(in: iconRect, from: .zero, operation: .sourceOver, fraction: 1.0)
-                    } else {
-                        let tinted = BrandAssets.tintedTemplateIcon(brandIcon, color: baseInk)
-                        tinted.draw(in: iconRect, from: .zero, operation: .sourceOver, fraction: 1.0)
-                    }
-                    cursorX += brandIconSlot
-                }
-
                 for (index, segment) in segments.enumerated() {
                     let segWidth = segmentWidths[index]
                     drawSegment(
@@ -137,6 +132,77 @@ enum MenuBarIconRenderer {
                         dividerPath.stroke()
                         cursorX += dividerWidth
                     }
+                }
+            }
+        }
+        NSGraphicsContext.restoreGraphicsState()
+
+        let image = NSImage(size: size)
+        image.addRepresentation(rep)
+        image.isTemplate = useTemplate
+        return image
+    }
+
+    private static func renderLogoOnly(
+        key: MenuBarRenderKey,
+        appearance: NSAppearance
+    ) -> NSImage {
+        let size = NSSize(width: 24.0, height: 22.0)
+        let scale: CGFloat = 2.0
+        let hasAlertColor = key.useSemanticColors && (key.logoOnlyAlert == .warning || key.logoOnlyAlert == .critical)
+        let useTemplate = !hasAlertColor
+
+        guard let rep = NSBitmapImageRep(
+            bitmapDataPlanes: nil,
+            pixelsWide: Int(size.width * scale),
+            pixelsHigh: Int(size.height * scale),
+            bitsPerSample: 8,
+            samplesPerPixel: 4,
+            hasAlpha: true,
+            isPlanar: false,
+            colorSpaceName: .deviceRGB,
+            bytesPerRow: 0,
+            bitsPerPixel: 0
+        ) else {
+            return NSImage(size: size)
+        }
+        rep.size = size
+
+        NSGraphicsContext.saveGraphicsState()
+        if let ctx = NSGraphicsContext(bitmapImageRep: rep) {
+            NSGraphicsContext.current = ctx
+            ctx.shouldAntialias = true
+            ctx.imageInterpolation = .high
+
+            appearance.performAsCurrentDrawingAppearance {
+                let baseInk: NSColor = useTemplate ? .black : (key.isDarkAppearance ? .white : .black)
+                let iconInk = inkColor(for: key.logoOnlyAlert, baseInk: baseInk, useSemanticColors: hasAlertColor)
+
+                if let templateIcon = BrandAssets.loadMenuBarTemplateIcon(pointSize: 16.5) {
+                    let iconSize = NSSize(width: 16.5, height: 16.5)
+                    let rect = NSRect(
+                        x: floor((size.width - iconSize.width) / 2.0),
+                        y: floor((size.height - iconSize.height) / 2.0),
+                        width: iconSize.width,
+                        height: iconSize.height
+                    )
+                    if useTemplate {
+                        templateIcon.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1.0)
+                    } else {
+                        let tinted = BrandAssets.tintedTemplateIcon(templateIcon, color: iconInk)
+                        tinted.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1.0)
+                    }
+                } else {
+                    let attrs: [NSAttributedString.Key: Any] = [
+                        .font: NSFont.systemFont(ofSize: 13, weight: .bold),
+                        .foregroundColor: iconInk
+                    ]
+                    let text = "Q" as NSString
+                    let textSize = text.size(withAttributes: attrs)
+                    text.draw(
+                        at: NSPoint(x: (size.width - textSize.width) / 2.0, y: (size.height - textSize.height) / 2.0),
+                        withAttributes: attrs
+                    )
                 }
             }
         }
@@ -204,6 +270,8 @@ enum MenuBarIconRenderer {
             return codeWidth + 2.5 + barsWidth
         case .compactText:
             return codeWidth + 2.5 + pctWidth
+        case .iconOnly:
+            return 24.0
         }
     }
 

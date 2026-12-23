@@ -28,7 +28,7 @@
 | Area | Details |
 | :--- | :--- |
 | **Native Footprint** | Pure Swift 6 (`Foundation`, `AppKit`, `SwiftUI`, `ServiceManagement`). Compiles cleanly with Apple Command Line Tools (`~2 MB` `.app` bundle, no Electron or runtime bloat). |
-| **Menu Bar Display** | CodexBar-inspired dual stacked micro-bars (top = 5-hour session, bottom = 7-day weekly), optional QuotaBar Q-gauge icon, and switchable `Bars + %`, `Bars`, or `Text` styles. |
+| **Menu Bar Display** | CodexBar-inspired dual stacked micro-bars (top = 5-hour session, bottom = 7-day weekly) across `Bars + %`, `Bars`, `Text`, or minimal `Logo`-only mode (shows the QuotaBar Q-gauge only when usage bars are hidden). |
 | **Color Alerts** | Per-bar semantic thresholds: green (`> 50%`), orange (`21% - 50%`), and red (`<= 20%`) remaining, switchable between `Remaining` and `Used` views. |
 | **Claude Code Integration** | Official `statusLine` telemetry bridge capturing `five_hour` / `seven_day` rate limits, active model, context window %, workspace, and session cost with automatic `~/.claude/settings.json` backup and chaining of any existing statusline. Includes an opt-in manual `/usage` PTY probe. |
 | **Antigravity Integration** | Auto-discovers `agy` (including bundled app helpers) and polls official `agy usage --json` on a configurable schedule. Groups Gemini and third-party model pools cleanly and handles Google Workspace informational tiers. |

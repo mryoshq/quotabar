@@ -71,19 +71,16 @@ struct SettingsView: View {
                         .font(.caption)
                 }
 
+                Toggle("Color alerts (<= \(coordinator.settings.warningThresholdPercent)% orange, <= \(coordinator.settings.criticalThresholdPercent)% red)", isOn: $coordinator.settings.useSemanticColors)
+                    .font(.caption)
+
                 HStack(spacing: 12) {
-                    Toggle("QuotaBar icon in bar", isOn: $coordinator.settings.showBrandIconInMenuBar)
+                    Toggle("Active session strip", isOn: $coordinator.settings.showActiveSessionStrip)
                         .font(.caption)
                     Spacer()
                     Toggle("Demo preview", isOn: $coordinator.settings.demoPreviewMode)
                         .font(.caption)
                 }
-
-                Toggle("Color alerts (<= \(coordinator.settings.warningThresholdPercent)% orange, <= \(coordinator.settings.criticalThresholdPercent)% red)", isOn: $coordinator.settings.useSemanticColors)
-                    .font(.caption)
-
-                Toggle("Active Claude session strip", isOn: $coordinator.settings.showActiveSessionStrip)
-                    .font(.caption)
             }
         }
     }
