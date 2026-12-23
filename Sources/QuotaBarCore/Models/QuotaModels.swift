@@ -286,6 +286,7 @@ public struct QuotaBarSettings: Codable, Equatable, Sendable {
     public var antigravityRefreshSeconds: Int = 180
     public var customAgyPath: String = ""
     public var customClaudePath: String = ""
+    public var showBrandIconInMenuBar: Bool = true
     public var showClaudeInMenuBar: Bool = true
     public var showAntigravityInMenuBar: Bool = true
     public var showActiveSessionStrip: Bool = true
@@ -313,6 +314,7 @@ public struct QuotaBarSettings: Codable, Equatable, Sendable {
         self.antigravityRefreshSeconds = try c.decodeIfPresent(Int.self, forKey: .antigravityRefreshSeconds) ?? 180
         self.customAgyPath = try c.decodeIfPresent(String.self, forKey: .customAgyPath) ?? ""
         self.customClaudePath = try c.decodeIfPresent(String.self, forKey: .customClaudePath) ?? ""
+        self.showBrandIconInMenuBar = try c.decodeIfPresent(Bool.self, forKey: .showBrandIconInMenuBar) ?? true
         self.showClaudeInMenuBar = try c.decodeIfPresent(Bool.self, forKey: .showClaudeInMenuBar) ?? true
         self.showAntigravityInMenuBar = try c.decodeIfPresent(Bool.self, forKey: .showAntigravityInMenuBar) ?? true
         self.showActiveSessionStrip = try c.decodeIfPresent(Bool.self, forKey: .showActiveSessionStrip) ?? true

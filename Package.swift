@@ -19,7 +19,10 @@ let package = Package(
         .executableTarget(
             name: "QuotaBarApp",
             dependencies: ["QuotaBarCore"],
-            path: "Sources/QuotaBarApp"
+            path: "Sources/QuotaBarApp",
+            resources: [
+                .process("Resources")
+            ]
         ),
         .executableTarget(
             name: "QuotaBarCLI",

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none">
+  <!-- Segmented Q-Gauge Ring -->
+  <circle cx="11" cy="11.2" r="7.2" stroke="#FFFFFF" stroke-width="2.6" stroke-dasharray="4.2 1.45" stroke-dashoffset="0.4" stroke-linecap="butt"/>
+  <!-- Diagonal-to-horizontal Quota Bar Tail -->
+  <path d="M12.6 13.0 L15.4 16.0 L19.6 16.0" stroke="#FFFFFF" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 4-Point AI Sparkle -->
+  <path d="M20.8 11.4 C20.9 12.8 21.4 13.3 22.8 13.4 C21.4 13.5 20.9 14.0 20.8 15.4 C20.7 14.0 20.2 13.5 18.8 13.4 C20.2 13.3 20.7 12.8 20.8 11.4 Z" fill="#FFFFFF"/>
+</svg>

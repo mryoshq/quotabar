@@ -39,6 +39,16 @@ if [ -x "$CLI_BIN" ]; then
   cp "$CLI_BIN" "$MACOS_DIR/quotabar-cli"
 fi
 
+if [ -f "$ROOT_DIR/assets/brand/QuotaBar.icns" ]; then
+  cp "$ROOT_DIR/assets/brand/QuotaBar.icns" "$RESOURCES_DIR/QuotaBar.icns"
+fi
+if [ -d "$ROOT_DIR/Sources/QuotaBarApp/Resources" ]; then
+  cp "$ROOT_DIR/Sources/QuotaBarApp/Resources/"*.png "$RESOURCES_DIR/" 2>/dev/null || true
+fi
+if [ -d "$BIN_DIR/QuotaBar_QuotaBarApp.bundle" ]; then
+  cp -R "$BIN_DIR/QuotaBar_QuotaBarApp.bundle" "$RESOURCES_DIR/"
+fi
+
 cat > "$CONTENTS_DIR/Info.plist" << 'EOF'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -48,6 +58,8 @@ cat > "$CONTENTS_DIR/Info.plist" << 'EOF'
     <string>en</string>
     <key>CFBundleExecutable</key>
     <string>QuotaBarApp</string>
+    <key>CFBundleIconFile</key>
+    <string>QuotaBar</string>
     <key>CFBundleIdentifier</key>
     <string>com.local.quotabar</string>
     <key>CFBundleInfoDictionaryVersion</key>

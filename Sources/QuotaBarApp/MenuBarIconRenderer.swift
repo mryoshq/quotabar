@@ -16,10 +16,12 @@ struct MenuBarSegmentKey: Equatable, Sendable {
 struct MenuBarRenderKey: Equatable, Sendable {
     let segments: [MenuBarSegmentKey]
     let displayStyle: MenuBarDisplayStyle
+    let showBrandIcon: Bool
     let useSemanticColors: Bool
     let isDarkAppearance: Bool
 }
 
+@MainActor
 enum MenuBarIconRenderer {
     static func makeRenderKey(
         claude: ProviderSnapshot,
@@ -44,6 +46,7 @@ enum MenuBarIconRenderer {
         return MenuBarRenderKey(
             segments: segments,
             displayStyle: settings.displayStyle,
+            showBrandIcon: settings.showBrandIconInMenuBar,
             useSemanticColors: settings.useSemanticColors,
             isDarkAppearance: isDark
         )
@@ -60,11 +63,13 @@ enum MenuBarIconRenderer {
         let height: CGFloat = 22.0
         let horizontalPad: CGFloat = 3.0
         let dividerWidth: CGFloat = 7.0
+        let brandIcon = key.showBrandIcon ? BrandAssets.loadMenuBarTemplateIcon(pointSize: 14.5) : nil
+        let brandIconSlot: CGFloat = brandIcon != nil ? 19.0 : 0.0
 
         let segmentWidths = segments.map { widthForSegment($0, style: key.displayStyle) }
         let totalSegmentsWidth = segmentWidths.reduce(0, +)
         let dividersTotal = CGFloat(max(0, segments.count - 1)) * dividerWidth
-        let totalWidth = max(24.0, ceil(horizontalPad * 2 + totalSegmentsWidth + dividersTotal))
+        let totalWidth = max(24.0, ceil(horizontalPad * 2 + brandIconSlot + totalSegmentsWidth + dividersTotal))
 
         let size = NSSize(width: totalWidth, height: height)
         let scale: CGFloat = 2.0
@@ -97,6 +102,19 @@ enum MenuBarIconRenderer {
             appearance.performAsCurrentDrawingAppearance {
                 let baseInk: NSColor = useTemplate ? .black : (key.isDarkAppearance ? .white : .black)
                 var cursorX = horizontalPad
+
+                if let brandIcon {
+                    let iconSize = brandIcon.size
+                    let iconY = floor((height - iconSize.height) / 2.0)
+                    let iconRect = NSRect(x: cursorX, y: iconY, width: iconSize.width, height: iconSize.height)
+                    if useTemplate {
+                        brandIcon.draw(in: iconRect, from: .zero, operation: .sourceOver, fraction: 1.0)
+                    } else {
+                        let tinted = BrandAssets.tintedTemplateIcon(brandIcon, color: baseInk)
+                        tinted.draw(in: iconRect, from: .zero, operation: .sourceOver, fraction: 1.0)
+                    }
+                    cursorX += brandIconSlot
+                }
 
                 for (index, segment) in segments.enumerated() {
                     let segWidth = segmentWidths[index]

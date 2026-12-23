@@ -11,6 +11,18 @@ struct PopoverRootView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            LinearGradient(
+                colors: [
+                    Color(red: 0.16, green: 0.84, blue: 0.94),
+                    Color(red: 0.42, green: 0.46, blue: 0.98),
+                    Color(red: 0.62, green: 0.34, blue: 0.96)
+                ],
+                startPoint: .leading,
+                endPoint: .trailing
+            )
+            .frame(height: 2)
+            .opacity(0.85)
+
             headerBar
             Divider()
 
@@ -47,12 +59,26 @@ struct PopoverRootView: View {
 
     private var headerBar: some View {
         HStack(spacing: 8) {
-            HStack(spacing: 6) {
-                Image(systemName: "chart.bar.xaxis")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.primary)
-                Text("QuotaBar")
-                    .font(.system(size: 13, weight: .semibold))
+            HStack(spacing: 7) {
+                if let mark = BrandAssets.loadBrandMark() {
+                    Image(nsImage: mark)
+                        .resizable()
+                        .interpolation(.high)
+                        .aspectRatio(contentMode: .fit)
+                        .frame(width: 20, height: 20)
+                } else {
+                    Image(systemName: "chart.bar.xaxis")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.primary)
+                }
+                HStack(spacing: 0) {
+                    Text("Quota")
+                        .font(.system(size: 13.5, weight: .bold))
+                        .foregroundStyle(.primary)
+                    Text("Bar")
+                        .font(.system(size: 13.5, weight: .regular))
+                        .foregroundStyle(.secondary)
+                }
             }
 
             if coordinator.settings.demoPreviewMode {
