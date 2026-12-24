@@ -465,4 +465,62 @@ struct QuotaBarCoreTests {
         let repeatReset = tracker.evaluate(snapshot: lowSnap, settings: settings, now: afterReset.addingTimeInterval(30))
         #expect(repeatReset.isEmpty)
     }
+
+    @Test("QuotaBarSettings decodes legacy settings JSON without relay fields")
+    func decodesLegacySettingsWithoutRelayFields() throws {
+        let legacyJSON = """
+        {
+          "settingsVersion": 2,
+          "displayStyle": "barsAndPercent",
+          "metricMode": "remaining"
+        }
+        """.data(using: .utf8)!
+        let decoded = try JSONDecoder().decode(QuotaBarSettings.self, from: legacyJSON)
+        #expect(decoded.relayEnabled == false)
+        #expect(decoded.relayURL == "")
+        #expect(decoded.relayIngestToken == "")
+    }
+
+    @Test("QuotaBarRelayPublisher normalizes endpoints and filters third-party pools by default")
+    func buildsRelayPayloadMatchingServerSchema() throws {
+        #expect(
+            QuotaBarRelayPublisher.ingestEndpoint(from: "https://vitals.tailnet.ts.net/")?.absoluteString
+            == "https://vitals.tailnet.ts.net/api/ingest/quotabar"
+        )
+        #expect(
+            QuotaBarRelayPublisher.ingestEndpoint(from: "http://127.0.0.1:8787/api/ingest/quotabar")?.absoluteString
+            == "http://127.0.0.1:8787/api/ingest/quotabar"
+        )
+        #expect(QuotaBarRelayPublisher.ingestEndpoint(from: "ftp://bad.host") == nil)
+
+        let now = ISO8601DateFormatter().date(from: "2026-12-24T12:00:00Z")!
+        let claude = DemoSnapshots.claude(now: now)
+        let agy = DemoSnapshots.antigravity(now: now)
+        let settings = QuotaBarSettings()
+        let alert = QuotaAlertEvent(
+            id: "claude::five_hour-low-100",
+            kind: .lowQuota,
+            provider: .claude,
+            title: "Claude 5-Hour Session low (18% left)",
+            body: "Resets in 1h 20m"
+        )
+
+        let payload = QuotaBarRelayPublisher.buildPayload(
+            claude: claude,
+            antigravity: agy,
+            settings: settings,
+            alerts: [alert],
+            now: now
+        )
+        #expect(payload.claude?.windows.count == 2)
+        // Third-party pool is excluded by default (showAntigravityThirdPartyModels == false)
+        #expect(payload.antigravity?.windows.count == 2)
+        #expect(payload.alerts.count == 1)
+
+        let data = try QuotaBarRelayPublisher.makeEncoder().encode(payload)
+        let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        #expect(obj?["generatedAt"] is String)
+        #expect((obj?["claude"] as? [String: Any])?["provider"] as? String == "claude")
+        #expect(((obj?["alerts"] as? [[String: Any]])?.first)?["kind"] as? String == "lowQuota")
+    }
 }

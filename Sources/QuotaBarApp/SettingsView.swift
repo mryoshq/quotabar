@@ -7,6 +7,8 @@ struct SettingsView: View {
     let onShowToast: (String) -> Void
 
     @State private var launchAtLogin = LaunchAtLoginHelper.isEnabled
+    @State private var showRelayConfig = false
+    @State private var isTestingRelay = false
     @State private var showAdvanced = false
     @State private var showDiagnostics = false
 
@@ -23,6 +25,7 @@ struct SettingsView: View {
             displaySection
             behaviorSection
             claudeBridgeSection
+            tailscaleRelaySection
             advancedSection
         }
         .padding(10)
@@ -165,6 +168,86 @@ struct SettingsView: View {
                         onShowToast("Copied statusLine JSON snippet")
                     }
                     .controlSize(.small)
+                }
+            }
+        }
+    }
+
+    private var tailscaleRelaySection: some View {
+        SettingsCard(title: "Tailscale Relay (iPhone & ntfy)") {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 6) {
+                    Toggle("Push to relay", isOn: Binding(
+                        get: { coordinator.settings.relayEnabled },
+                        set: { newValue in
+                            coordinator.settings.relayEnabled = newValue
+                            if newValue && (coordinator.settings.relayURL.isEmpty || coordinator.settings.relayIngestToken.isEmpty) {
+                                showRelayConfig = true
+                            }
+                        }
+                    ))
+                    .font(.caption)
+
+                    Spacer()
+
+                    Text(coordinator.relayStatusMessage)
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+
+                    Circle()
+                        .fill(
+                            !coordinator.settings.relayEnabled
+                                ? Color.secondary.opacity(0.45)
+                                : (coordinator.isRelayConnected
+                                    ? Color(red: 0.20, green: 0.78, blue: 0.45)
+                                    : Color.orange)
+                        )
+                        .frame(width: 7, height: 7)
+
+                    Button(showRelayConfig ? "Hide" : "Setup") {
+                        showRelayConfig.toggle()
+                    }
+                    .controlSize(.mini)
+                }
+
+                if showRelayConfig {
+                    VStack(alignment: .leading, spacing: 5) {
+                        TextField("https://your-server.ts.net", text: $coordinator.settings.relayURL)
+                            .textFieldStyle(.roundedBorder)
+                            .font(.caption)
+
+                        SecureField("VITALS_INGEST_TOKEN", text: $coordinator.settings.relayIngestToken)
+                            .textFieldStyle(.roundedBorder)
+                            .font(.caption)
+
+                        HStack {
+                            Button(isTestingRelay ? "Pushing..." : "Test Push") {
+                                guard !isTestingRelay else { return }
+                                isTestingRelay = true
+                                Task {
+                                    let res = await coordinator.testRelayPush()
+                                    isTestingRelay = false
+                                    switch res {
+                                    case .success(let msg):
+                                        onShowToast("Relay: \(msg)")
+                                    case .failure(let err):
+                                        onShowToast("Relay error: \(err.localizedDescription)")
+                                    }
+                                }
+                            }
+                            .controlSize(.small)
+                            .disabled(isTestingRelay)
+
+                            Spacer()
+
+                            Text("Same URL & token as Vitals")
+                                .font(.system(size: 10))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .padding(.top, 2)
                 }
             }
         }

@@ -13,6 +13,13 @@ public final class ProviderCoordinator: ObservableObject {
                 if settings.demoPreviewMode != oldValue.demoPreviewMode {
                     applyCurrentModeSnapshots()
                 }
+                if settings.relayEnabled != oldValue.relayEnabled
+                    || settings.relayURL != oldValue.relayURL
+                    || settings.relayIngestToken != oldValue.relayIngestToken
+                    || settings.showAntigravityThirdPartyModels != oldValue.showAntigravityThirdPartyModels {
+                    updateRelayDisabledStatusIfNeeded()
+                    scheduleRelayPush(force: true)
+                }
             }
         }
     }
@@ -20,6 +27,8 @@ public final class ProviderCoordinator: ObservableObject {
     @Published public private(set) var isProbingClaude: Bool = false
     @Published public private(set) var now: Date = Date()
     @Published public private(set) var isClaudeHookInstalled: Bool = false
+    @Published public private(set) var relayStatusMessage: String = "Disabled"
+    @Published public private(set) var isRelayConnected: Bool = false
 
     public let paths: AppPaths
     private let antigravityProvider: AntigravityProvider
@@ -33,6 +42,10 @@ public final class ProviderCoordinator: ObservableObject {
     private var directoryWatcher: DirectoryChangeWatcher?
     private var agyTimer: Timer?
     private var uiClockTimer: Timer?
+    private var relayAlertTracker = QuotaAlertTracker()
+    private var lastRelaySignature: String?
+    private var lastRelayPushAt: Date?
+    private var relayPushTask: Task<Void, Never>?
 
     public init(paths: AppPaths = AppPaths()) {
         self.paths = paths
@@ -62,6 +75,7 @@ public final class ProviderCoordinator: ObservableObject {
             self.claudeSnapshot = initialClaude
             self.antigravitySnapshot = initialAgy
         }
+        updateRelayDisabledStatusIfNeeded()
     }
 
     public func start() {
@@ -86,6 +100,8 @@ public final class ProviderCoordinator: ObservableObject {
         agyTimer = nil
         uiClockTimer?.invalidate()
         uiClockTimer = nil
+        relayPushTask?.cancel()
+        relayPushTask = nil
     }
 
     public func reloadClaudeSnapshot() {
@@ -93,6 +109,7 @@ public final class ProviderCoordinator: ObservableObject {
         lastLiveClaudeSnapshot = claudeSnapshotProvider.readSnapshot()
         if !settings.demoPreviewMode {
             claudeSnapshot = mergedClaudeSnapshot()
+            scheduleRelayPush(force: false)
         }
     }
 
@@ -105,6 +122,7 @@ public final class ProviderCoordinator: ObservableObject {
         lastLiveAntigravitySnapshot = snapshot
         if !settings.demoPreviewMode {
             antigravitySnapshot = snapshot
+            scheduleRelayPush(force: false)
         }
     }
 
@@ -117,6 +135,7 @@ public final class ProviderCoordinator: ObservableObject {
         lastManualClaudeSnapshot = probed
         if !settings.demoPreviewMode {
             claudeSnapshot = mergedClaudeSnapshot()
+            scheduleRelayPush(force: false)
         }
     }
 
@@ -204,7 +223,112 @@ public final class ProviderCoordinator: ObservableObject {
         uiClockTimer?.invalidate()
         uiClockTimer = Timer.scheduledTimer(withTimeInterval: 15.0, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
-                self?.now = Date()
+                guard let self else { return }
+                self.now = Date()
+                self.checkRelayHeartbeat()
+            }
+        }
+    }
+
+    public func testRelayPush() async -> Result<String, Error> {
+        let currentNow = Date()
+        let payload = QuotaBarRelayPublisher.buildPayload(
+            claude: claudeSnapshot,
+            antigravity: antigravitySnapshot,
+            settings: settings,
+            alerts: [],
+            now: currentNow
+        )
+        do {
+            let status = try await QuotaBarRelayPublisher.push(
+                payload: payload,
+                rawURL: settings.relayURL,
+                token: settings.relayIngestToken
+            )
+            isRelayConnected = true
+            relayStatusMessage = status
+            lastRelayPushAt = currentNow
+            return .success(status)
+        } catch {
+            isRelayConnected = false
+            relayStatusMessage = error.localizedDescription
+            return .failure(error)
+        }
+    }
+
+    private func updateRelayDisabledStatusIfNeeded() {
+        guard settings.relayEnabled else {
+            isRelayConnected = false
+            relayStatusMessage = "Disabled"
+            return
+        }
+        if QuotaBarRelayPublisher.ingestEndpoint(from: settings.relayURL) == nil
+            || settings.relayIngestToken.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            isRelayConnected = false
+            relayStatusMessage = "Set Relay URL and token"
+        }
+    }
+
+    private func checkRelayHeartbeat() {
+        guard settings.relayEnabled, !settings.demoPreviewMode else { return }
+        let antigravityDisplay = antigravitySnapshot.filtered(for: settings)
+        let pendingEvents = relayAlertTracker.evaluate(snapshot: claudeSnapshot, settings: settings, now: now)
+            + relayAlertTracker.evaluate(snapshot: antigravityDisplay, settings: settings, now: now)
+        let overdue = lastRelayPushAt.map { now.timeIntervalSince($0) >= 300 } ?? true
+        if !pendingEvents.isEmpty || overdue {
+            scheduleRelayPush(force: true, extraAlerts: pendingEvents)
+        }
+    }
+
+    private func scheduleRelayPush(force: Bool, extraAlerts: [QuotaAlertEvent] = []) {
+        guard settings.relayEnabled, !settings.demoPreviewMode else {
+            updateRelayDisabledStatusIfNeeded()
+            return
+        }
+        let cleanURL = settings.relayURL
+        let cleanToken = settings.relayIngestToken
+        guard QuotaBarRelayPublisher.ingestEndpoint(from: cleanURL) != nil,
+              !cleanToken.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            updateRelayDisabledStatusIfNeeded()
+            return
+        }
+
+        let currentNow = Date()
+        let antigravityDisplay = antigravitySnapshot.filtered(for: settings)
+        var alerts = extraAlerts
+        alerts.append(contentsOf: relayAlertTracker.evaluate(snapshot: claudeSnapshot, settings: settings, now: currentNow))
+        alerts.append(contentsOf: relayAlertTracker.evaluate(snapshot: antigravityDisplay, settings: settings, now: currentNow))
+
+        let payload = QuotaBarRelayPublisher.buildPayload(
+            claude: claudeSnapshot,
+            antigravity: antigravitySnapshot,
+            settings: settings,
+            alerts: alerts,
+            now: currentNow
+        )
+
+        let signature = "\(claudeSnapshot.status.rawValue):\(claudeSnapshot.fetchedAt.timeIntervalSince1970):\(antigravityDisplay.status.rawValue):\(antigravityDisplay.fetchedAt.timeIntervalSince1970):\(alerts.count)"
+        if !force && alerts.isEmpty && signature == lastRelaySignature {
+            return
+        }
+        lastRelaySignature = signature
+
+        relayPushTask?.cancel()
+        relayPushTask = Task { [weak self] in
+            do {
+                let status = try await QuotaBarRelayPublisher.push(
+                    payload: payload,
+                    rawURL: cleanURL,
+                    token: cleanToken
+                )
+                guard !Task.isCancelled else { return }
+                self?.isRelayConnected = true
+                self?.relayStatusMessage = status
+                self?.lastRelayPushAt = currentNow
+            } catch {
+                guard !Task.isCancelled else { return }
+                self?.isRelayConnected = false
+                self?.relayStatusMessage = error.localizedDescription
             }
         }
     }

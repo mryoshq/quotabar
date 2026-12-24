@@ -56,8 +56,8 @@ cask "${SLUG}" do
     strategy :github_latest
   end
 
-  depends_on macos: :sonoma
   depends_on arch: :arm64
+  depends_on macos: :sonoma
 
   app "${APP_NAME}.app"
   binary "#{appdir}/${APP_NAME}.app/Contents/MacOS/quotabar-cli"

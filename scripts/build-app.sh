@@ -71,9 +71,9 @@ cat > "$CONTENTS_DIR/Info.plist" << EOF
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>${QUOTABAR_VERSION:-1.0.1}</string>
+    <string>${QUOTABAR_VERSION:-1.1.0}</string>
     <key>CFBundleVersion</key>
-    <string>${QUOTABAR_BUILD:-2}</string>
+    <string>${QUOTABAR_BUILD:-3}</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>LSUIElement</key>

@@ -394,6 +394,9 @@ public struct QuotaBarSettings: Codable, Equatable, Sendable {
     public var enableQuotaNotifications: Bool = false
     public var demoPreviewMode: Bool = false
     public var chainedClaudeStatusLineCommand: String? = nil
+    public var relayEnabled: Bool = false
+    public var relayURL: String = ""
+    public var relayIngestToken: String = ""
 
     public init() {}
 
@@ -424,6 +427,9 @@ public struct QuotaBarSettings: Codable, Equatable, Sendable {
         self.enableQuotaNotifications = try c.decodeIfPresent(Bool.self, forKey: .enableQuotaNotifications) ?? false
         self.demoPreviewMode = try c.decodeIfPresent(Bool.self, forKey: .demoPreviewMode) ?? false
         self.chainedClaudeStatusLineCommand = try c.decodeIfPresent(String.self, forKey: .chainedClaudeStatusLineCommand)
+        self.relayEnabled = try c.decodeIfPresent(Bool.self, forKey: .relayEnabled) ?? false
+        self.relayURL = try c.decodeIfPresent(String.self, forKey: .relayURL) ?? ""
+        self.relayIngestToken = try c.decodeIfPresent(String.self, forKey: .relayIngestToken) ?? ""
     }
 
     public func alertLevel(for remainingFraction: Double?) -> AlertLevel {
