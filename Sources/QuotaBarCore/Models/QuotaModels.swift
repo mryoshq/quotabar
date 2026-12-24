@@ -66,6 +66,22 @@ public struct QuotaWindow: Codable, Equatable, Identifiable, Sendable {
         return now >= resetsAt
     }
 
+    /// True when an Antigravity quota window belongs to third-party (Claude / GPT / OpenAI) models
+    /// rather than native Gemini / Antigravity models.
+    public var isThirdPartyAntigravityModel: Bool {
+        let combined = "\(id) \(groupName ?? "") \(label)".lowercased()
+        return combined.contains("3p-")
+            || combined.contains("3p:")
+            || combined.contains("third-party")
+            || combined.contains("third party")
+            || combined.contains("3rd-party")
+            || combined.contains("3rd party")
+            || combined.contains("claude")
+            || combined.contains("gpt")
+            || combined.contains("openai")
+            || combined.contains("external")
+    }
+
     public func effectiveRemainingFraction(at now: Date = Date()) -> Double {
         if isUntouched || isExpired(at: now) {
             return 1.0
@@ -283,6 +299,32 @@ public struct ProviderSnapshot: Codable, Equatable, Sendable {
         windows.map { $0.effectiveRemainingFraction(at: now) }.min()
     }
 
+    /// Returns a copy of this snapshot with Antigravity model-group filters applied.
+    /// By default (`showAntigravityThirdPartyModels == false`), third-party Claude/GPT pools
+    /// are excluded so Antigravity tracks strictly native Gemini/Antigravity models.
+    public func filtered(for settings: QuotaBarSettings) -> ProviderSnapshot {
+        guard provider == .antigravity,
+              !settings.showAntigravityThirdPartyModels,
+              !windows.isEmpty else {
+            return self
+        }
+        let nativeWindows = windows.filter { !$0.isThirdPartyAntigravityModel }
+        guard !nativeWindows.isEmpty else {
+            return self
+        }
+        return ProviderSnapshot(
+            provider: provider,
+            status: status,
+            sourceLabel: sourceLabel,
+            planLabel: planLabel,
+            statusMessage: statusMessage,
+            windows: nativeWindows,
+            session: session,
+            fetchedAt: fetchedAt,
+            rawDiagnostic: rawDiagnostic
+        )
+    }
+
     public func freshnessText(at now: Date = Date()) -> String {
         let elapsed = max(0, now.timeIntervalSince(fetchedAt))
         if elapsed < 10 { return "Just now" }
@@ -347,6 +389,7 @@ public struct QuotaBarSettings: Codable, Equatable, Sendable {
     public var showBrandIconInMenuBar: Bool = false
     public var showClaudeInMenuBar: Bool = true
     public var showAntigravityInMenuBar: Bool = true
+    public var showAntigravityThirdPartyModels: Bool = false
     public var showActiveSessionStrip: Bool = true
     public var enableQuotaNotifications: Bool = false
     public var demoPreviewMode: Bool = false
@@ -376,6 +419,7 @@ public struct QuotaBarSettings: Codable, Equatable, Sendable {
         self.showBrandIconInMenuBar = try c.decodeIfPresent(Bool.self, forKey: .showBrandIconInMenuBar) ?? false
         self.showClaudeInMenuBar = try c.decodeIfPresent(Bool.self, forKey: .showClaudeInMenuBar) ?? true
         self.showAntigravityInMenuBar = try c.decodeIfPresent(Bool.self, forKey: .showAntigravityInMenuBar) ?? true
+        self.showAntigravityThirdPartyModels = try c.decodeIfPresent(Bool.self, forKey: .showAntigravityThirdPartyModels) ?? false
         self.showActiveSessionStrip = try c.decodeIfPresent(Bool.self, forKey: .showActiveSessionStrip) ?? true
         self.enableQuotaNotifications = try c.decodeIfPresent(Bool.self, forKey: .enableQuotaNotifications) ?? false
         self.demoPreviewMode = try c.decodeIfPresent(Bool.self, forKey: .demoPreviewMode) ?? false

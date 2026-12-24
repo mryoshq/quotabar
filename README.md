@@ -13,7 +13,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/mryoshq/quotabar/releases/latest"><img alt="Release v1.0.0" src="https://img.shields.io/badge/Release-v1.0.0-0ea5e9?style=flat-square"></a>
+  <a href="https://github.com/mryoshq/quotabar/releases/latest"><img alt="Release v1.0.1" src="https://img.shields.io/badge/Release-v1.0.1-0ea5e9?style=flat-square"></a>
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-0f172a?style=flat-square&logo=apple&logoColor=white">
   <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6.0-f05138?style=flat-square&logo=swift&logoColor=white">
   <img alt="Zero Dependencies" src="https://img.shields.io/badge/Dependencies-0-06b6d4?style=flat-square">
@@ -100,7 +100,7 @@ This installs `/Applications/QuotaBar.app` and links `quotabar-cli` into your `P
 
 *(If Homebrew prompts about third-party tap trust, run `brew trust mryoshq/tap` first. Because QuotaBar is open-source and ad-hoc signed, if macOS Gatekeeper flags first launch, clear quarantine once with `xattr -dr com.apple.quarantine /Applications/QuotaBar.app`.)*
 
-You can also download `QuotaBar-1.0.0-arm64.dmg` directly from [GitHub Releases](https://github.com/mryoshq/quotabar/releases/latest).
+You can also download `QuotaBar-1.0.1-arm64.dmg` directly from [GitHub Releases](https://github.com/mryoshq/quotabar/releases/latest).
 
 ### Build From Source
 
@@ -126,7 +126,7 @@ open ~/Applications/QuotaBar.app
 4. Need a refresh before sending a message? Click the **terminal icon** on the Claude card for an opt-in, bounded local PTY `/usage` check.
 
 ### Google Antigravity
-QuotaBar auto-discovers `agy` across `PATH`, Homebrew, `~/.local/bin`, and bundled app helpers (`/Applications/Gemini.app/Contents/Helpers/agy`, `/Applications/Antigravity.app/...`), grouping **Gemini Models** and **Claude and GPT models** cleanly.
+QuotaBar auto-discovers `agy` across `PATH`, Homebrew, `~/.local/bin`, and bundled app helpers (`/Applications/Gemini.app/Contents/Helpers/agy`, `/Applications/Antigravity.app/...`), focusing cleanly on native **Gemini Models** by default (with an optional Settings toggle if you also want to display third-party Claude/GPT pools inside Antigravity).
 
 If `agy` is not installed yet:
 ```bash

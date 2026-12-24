@@ -71,6 +71,9 @@ struct SettingsView: View {
                         .font(.caption)
                 }
 
+                Toggle("Include Claude / GPT pools in Antigravity", isOn: $coordinator.settings.showAntigravityThirdPartyModels)
+                    .font(.caption)
+
                 Toggle("Color alerts (<= \(coordinator.settings.warningThresholdPercent)% orange, <= \(coordinator.settings.criticalThresholdPercent)% red)", isOn: $coordinator.settings.useSemanticColors)
                     .font(.caption)
 

@@ -9,7 +9,7 @@ SLUG="quotabar"
 APP_BUNDLE="$ROOT_DIR/dist/${APP_NAME}.app"
 RELEASE_DIR="$ROOT_DIR/dist/release"
 
-"$ROOT_DIR/scripts/build-app.sh"
+QUOTABAR_VERSION="$VERSION" "$ROOT_DIR/scripts/build-app.sh"
 
 rm -rf "$RELEASE_DIR"
 mkdir -p "$RELEASE_DIR"

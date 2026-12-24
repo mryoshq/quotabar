@@ -13,7 +13,7 @@ struct QuotaBarCLI {
         switch command {
         case "status":
             let claude = ClaudeSnapshotProvider(paths: paths).readSnapshot()
-            let agy = await AntigravityProvider(paths: paths).fetch(customAgyPath: settings.customAgyPath)
+            let agy = await AntigravityProvider(paths: paths).fetch(customAgyPath: settings.customAgyPath).filtered(for: settings)
             let report = UnifiedStatusReport(claude: claude, antigravity: agy)
             if jsonOutput {
                 printJSON(report)

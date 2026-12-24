@@ -79,9 +79,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func updateStatusBarIcon(force: Bool) {
         guard let button = statusItem?.button else { return }
 
+        let antigravityDisplay = coordinator.antigravitySnapshot.filtered(for: coordinator.settings)
         let renderKey = MenuBarIconRenderer.makeRenderKey(
             claude: coordinator.claudeSnapshot,
-            antigravity: coordinator.antigravitySnapshot,
+            antigravity: antigravityDisplay,
             settings: coordinator.settings,
             now: coordinator.now,
             appearance: button.effectiveAppearance
@@ -95,7 +96,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             )
         }
 
-        let tooltip = buildTooltip()
+        let tooltip = buildTooltip(antigravityDisplay: antigravityDisplay)
         if tooltip != lastTooltip {
             lastTooltip = tooltip
             button.toolTip = tooltip
@@ -108,7 +109,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 now: coordinator.now
             )
             let agyEvents = alertTracker.evaluate(
-                snapshot: coordinator.antigravitySnapshot,
+                snapshot: antigravityDisplay,
                 settings: coordinator.settings,
                 now: coordinator.now
             )
@@ -116,7 +117,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    private func buildTooltip() -> String {
+    private func buildTooltip(antigravityDisplay: ProviderSnapshot) -> String {
         let now = coordinator.now
         let mode = coordinator.settings.metricMode
         let suffix = mode == .remaining ? "left" : "used"
@@ -129,10 +130,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         let agyText: String
-        if let primary = coordinator.antigravitySnapshot.primaryWindow {
+        if let primary = antigravityDisplay.primaryWindow {
             agyText = "Antigravity: \(primary.displayPercent(mode: mode, at: now))% \(suffix)"
         } else {
-            agyText = "Antigravity: \(coordinator.antigravitySnapshot.sourceLabel)"
+            agyText = "Antigravity: \(antigravityDisplay.sourceLabel)"
         }
 
         return "\(claudeText)  |  \(agyText)"

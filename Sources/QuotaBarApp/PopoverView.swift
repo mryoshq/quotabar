@@ -146,7 +146,7 @@ struct PopoverRootView: View {
             )
 
             AntigravityProviderCard(
-                snapshot: coordinator.antigravitySnapshot,
+                snapshot: coordinator.antigravitySnapshot.filtered(for: coordinator.settings),
                 settings: coordinator.settings,
                 now: coordinator.now,
                 isRefreshing: coordinator.isRefreshingAntigravity,

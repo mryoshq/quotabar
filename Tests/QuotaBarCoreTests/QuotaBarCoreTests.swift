@@ -362,6 +362,17 @@ struct QuotaBarCoreTests {
         // Menu bar primary/secondary pick the active Gemini pool (86% / 48%), not idle 100% pools.
         #expect(snapshot.primaryWindow?.remainingPercent(at: now) == 86)
         #expect(snapshot.secondaryWindow?.remainingPercent(at: now) == 48)
+
+        // By default, Antigravity display filtering hides third-party Claude/GPT pools.
+        let defaultSettings = QuotaBarSettings()
+        #expect(defaultSettings.showAntigravityThirdPartyModels == false)
+        let nativeOnly = snapshot.filtered(for: defaultSettings)
+        #expect(nativeOnly.windows.count == 2)
+        #expect(nativeOnly.windows.allSatisfy { $0.groupName == "Gemini Models" })
+
+        var includeAllSettings = QuotaBarSettings()
+        includeAllSettings.showAntigravityThirdPartyModels = true
+        #expect(snapshot.filtered(for: includeAllSettings).windows.count == 4)
     }
 
     @Test("Preserves word spacing across ANSI cursor-column codes and parses clock reset text")
