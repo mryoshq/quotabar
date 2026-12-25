@@ -9,7 +9,7 @@
 <h3>Your Claude Code &amp; Google Antigravity limits, always one glance away.</h3>
 
 <p>
-  A native macOS menu bar tracker inspired by CodexBar — built in pure Swift with zero dependencies, zero credential storage, and zero token burn.
+  A native macOS menu bar tracker inspired by <a href="https://github.com/steipete/CodexBar">CodexBar</a> — built clean-room in pure Swift with zero dependencies, zero credential storage, and zero token burn.
 </p>
 
 <p>
@@ -222,7 +222,7 @@ open dist/QuotaBar.app
 ./scripts/release.sh 1.1.0
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for engineering guidelines and PR conventions.
+See [CONTRIBUTING.md](CONTRIBUTING.md), [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md), and [SECURITY.md](SECURITY.md) for engineering guidelines, upstream inspiration ([CodexBar](https://github.com/steipete/CodexBar)), and privacy guarantees.
 
 </details>
 
