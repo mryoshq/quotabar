@@ -13,7 +13,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/mryoshq/quotabar/releases/latest"><img alt="Release v1.1.0" src="https://img.shields.io/badge/Release-v1.1.0-0ea5e9?style=flat-square"></a>
+  <a href="https://github.com/mryoshq/quotabar/releases/latest"><img alt="Release v1.2.0" src="https://img.shields.io/badge/Release-v1.2.0-0ea5e9?style=flat-square"></a>
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-0f172a?style=flat-square&logo=apple&logoColor=white">
   <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6.0-f05138?style=flat-square&logo=swift&logoColor=white">
   <img alt="Zero Dependencies" src="https://img.shields.io/badge/Dependencies-0-06b6d4?style=flat-square">
@@ -100,7 +100,7 @@ This installs `/Applications/QuotaBar.app` and links `quotabar-cli` into your `P
 
 *(If Homebrew prompts about third-party tap trust, run `brew trust mryoshq/tap` first. Because QuotaBar is open-source and ad-hoc signed, if macOS Gatekeeper flags first launch, clear quarantine once with `xattr -dr com.apple.quarantine /Applications/QuotaBar.app`.)*
 
-You can also download `QuotaBar-1.1.0-arm64.dmg` directly from [GitHub Releases](https://github.com/mryoshq/quotabar/releases/latest).
+You can also download `QuotaBar-1.2.0-arm64.dmg` directly from [GitHub Releases](https://github.com/mryoshq/quotabar/releases/latest).
 
 ### Build From Source
 
@@ -137,7 +137,7 @@ agy
 ---
 
 ### Tailscale Relay & Private `ntfy` Alerts (Optional)
-QuotaBar pairs with the self-hosted [Vitals Tailscale Relay](https://github.com/mryoshq/vitals/tree/master/relay) so you can view live Claude & Antigravity limits on your iPhone and receive private `ntfy` push notifications on low quota (<= 20%) or window resets. Open **QuotaBar -> Settings -> Tailscale Relay**, enable **Push to relay**, and enter the same Relay URL and `VITALS_INGEST_TOKEN` configured in Vitals.
+QuotaBar pairs with the self-hosted [Vitals Tailscale Relay](https://github.com/mryoshq/vitals/tree/master/relay) so you can view live Claude & Antigravity limits plus your active Claude session strip on your iPhone and receive actionable private `ntfy` push notifications on early burn-pace warnings, low quota (<= 20%), or window resets. Open **QuotaBar -> Settings -> Tailscale Relay**, enable **Push to relay**, and enter the same Relay URL and `VITALS_INGEST_TOKEN` configured in Vitals.
 
 ---
 
@@ -219,10 +219,10 @@ open dist/QuotaBar.app
 ./scripts/build-app.sh --install
 
 # Package DMG, ZIP, SHA256SUMS.txt, and Homebrew Cask (dist/release/)
-./scripts/release.sh 1.1.0
+./scripts/release.sh 1.2.0
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md), and [SECURITY.md](SECURITY.md) for engineering guidelines, upstream inspiration ([CodexBar](https://github.com/steipete/CodexBar)), and privacy guarantees.
+See [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md), [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md), and [SECURITY.md](SECURITY.md) for engineering guidelines, upstream inspiration ([CodexBar](https://github.com/steipete/CodexBar)), and privacy guarantees.
 
 </details>
 

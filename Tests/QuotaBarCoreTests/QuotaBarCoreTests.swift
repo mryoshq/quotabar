@@ -520,7 +520,40 @@ struct QuotaBarCoreTests {
         let data = try QuotaBarRelayPublisher.makeEncoder().encode(payload)
         let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any]
         #expect(obj?["generatedAt"] is String)
-        #expect((obj?["claude"] as? [String: Any])?["provider"] as? String == "claude")
+        let claudeObj = obj?["claude"] as? [String: Any]
+        #expect(claudeObj?["provider"] as? String == "claude")
+        let sessionObj = claudeObj?["activeSession"] as? [String: Any]
+        #expect(sessionObj?["modelName"] as? String == "Claude Opus")
+        #expect(sessionObj?["workspaceName"] as? String == "quotabar")
+        #expect(sessionObj?["workspacePath"] == nil)
         #expect(((obj?["alerts"] as? [[String: Any]])?.first)?["kind"] as? String == "lowQuota")
+    }
+
+    @Test("QuotaAlertTracker fires early paceWarning once when burn rate will exhaust window early")
+    func firesEarlyPaceWarningOncePerWindow() {
+        let now = Date(timeIntervalSince1970: 1_766_500_000)
+        // 5-hour session: 1 hour elapsed, 4 hours remaining, already 45% used -> ~1h 13m ETA (exhausts > 2h early)
+        let resetAt = now.addingTimeInterval(4 * 3600)
+        var tracker = QuotaAlertTracker()
+        let settings = QuotaBarSettings()
+
+        let fastBurnSnap = ProviderSnapshot(
+            provider: .claude,
+            status: .ready,
+            sourceLabel: "StatusLine Live",
+            windows: [
+                QuotaWindow(id: "five_hour", label: "5-Hour Session", kind: .session, usedFraction: 0.45, resetsAt: resetAt)
+            ],
+            fetchedAt: now
+        )
+
+        let first = tracker.evaluate(snapshot: fastBurnSnap, settings: settings, now: now)
+        #expect(first.count == 1)
+        #expect(first.first?.kind == .paceWarning)
+        #expect(first.first?.title.contains("burning fast") == true)
+
+        // Second tick in same window must not duplicate
+        let second = tracker.evaluate(snapshot: fastBurnSnap, settings: settings, now: now.addingTimeInterval(120))
+        #expect(second.isEmpty)
     }
 }

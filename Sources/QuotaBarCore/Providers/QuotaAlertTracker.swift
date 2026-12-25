@@ -3,6 +3,7 @@ import Foundation
 public struct QuotaAlertEvent: Equatable, Sendable {
     public enum Kind: String, Sendable {
         case lowQuota
+        case paceWarning
         case windowReset
     }
 
@@ -25,6 +26,7 @@ public struct QuotaAlertEvent: Equatable, Sendable {
 public struct QuotaAlertTracker: Sendable {
     private struct WindowState: Sendable {
         var notifiedLowForResetStamp: TimeInterval?
+        var notifiedPaceForResetStamp: TimeInterval?
         var notifiedResetStamp: TimeInterval?
         var lastKnownRemainingPercent: Int
         var lastResetsAt: Date?
@@ -52,6 +54,7 @@ public struct QuotaAlertTracker: Sendable {
 
             var state = states[key] ?? WindowState(
                 notifiedLowForResetStamp: nil,
+                notifiedPaceForResetStamp: nil,
                 notifiedResetStamp: nil,
                 lastKnownRemainingPercent: remainingPct,
                 lastResetsAt: window.resetsAt
@@ -85,6 +88,26 @@ public struct QuotaAlertTracker: Sendable {
                     provider: snapshot.provider,
                     title: "\(snapshot.provider.displayName) \(window.label) low (\(remainingPct)% left)",
                     body: "\(window.countdownText(at: now))\(paceNote)"
+                ))
+            }
+
+            // 3. Detect fast burn-pace warning before hitting critical threshold (once per reset window).
+            if !window.isExpired(at: now),
+               !window.isUntouched,
+               remainingPct > settings.criticalThresholdPercent,
+               remainingPct <= 75,
+               let resetsAt = window.resetsAt,
+               case .willExhaust(let etaSeconds) = window.paceStatus(at: now),
+               (resetsAt.timeIntervalSince(now) - etaSeconds) >= 1800,
+               state.notifiedPaceForResetStamp != resetStamp {
+                state.notifiedPaceForResetStamp = resetStamp
+                let etaText = QuotaWindow.formatDuration(etaSeconds)
+                events.append(QuotaAlertEvent(
+                    id: "\(key)-pace-\(Int(resetStamp))",
+                    kind: .paceWarning,
+                    provider: snapshot.provider,
+                    title: "\(snapshot.provider.displayName) \(window.label) burning fast (\(remainingPct)% left)",
+                    body: "~\(etaText) at current pace (\(window.countdownText(at: now)))"
                 ))
             }
 

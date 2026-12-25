@@ -34,6 +34,28 @@ public struct RelayQuotaWindowPayload: Codable, Equatable, Sendable {
     }
 }
 
+public struct RelayQuotaSessionPayload: Codable, Equatable, Sendable {
+    public let modelName: String?
+    public let workspaceName: String?
+    public let contextUsedPercent: Double?
+    public let totalCostUSD: Double?
+    public let updatedAt: String?
+
+    public init(
+        modelName: String?,
+        workspaceName: String?,
+        contextUsedPercent: Double?,
+        totalCostUSD: Double?,
+        updatedAt: String?
+    ) {
+        self.modelName = modelName
+        self.workspaceName = workspaceName
+        self.contextUsedPercent = contextUsedPercent
+        self.totalCostUSD = totalCostUSD
+        self.updatedAt = updatedAt
+    }
+}
+
 public struct RelayQuotaProviderSnapshot: Codable, Equatable, Sendable {
     public let provider: String
     public let status: String
@@ -42,6 +64,7 @@ public struct RelayQuotaProviderSnapshot: Codable, Equatable, Sendable {
     public let statusMessage: String?
     public let fetchedAt: Date
     public let windows: [RelayQuotaWindowPayload]
+    public let activeSession: RelayQuotaSessionPayload?
 }
 
 public struct RelayQuotaAlertEventPayload: Codable, Equatable, Sendable {
@@ -140,6 +163,16 @@ public enum QuotaBarRelayPublisher {
                     isUntouched: w.isUntouched
                 )
             }
+            let sessionPayload: RelayQuotaSessionPayload? = snap.session.map { s in
+                // Strictly forward folder basename only — never raw filesystem paths.
+                RelayQuotaSessionPayload(
+                    modelName: s.modelName,
+                    workspaceName: s.workspaceName,
+                    contextUsedPercent: s.contextUsedPercent,
+                    totalCostUSD: s.totalCostUSD,
+                    updatedAt: s.updatedAt.map { iso.string(from: $0) }
+                )
+            }
             return RelayQuotaProviderSnapshot(
                 provider: snap.provider.rawValue,
                 status: snap.status.rawValue,
@@ -147,7 +180,8 @@ public enum QuotaBarRelayPublisher {
                 planLabel: snap.planLabel,
                 statusMessage: snap.statusMessage,
                 fetchedAt: snap.fetchedAt,
-                windows: windows
+                windows: windows,
+                activeSession: sessionPayload
             )
         }
 

@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a reproducible bug or CLI parser issue
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: QuotaBar version & install method
+      placeholder: "e.g. v1.2.0 via Homebrew Cask"
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version & CLI versions
+      placeholder: "e.g. macOS 15.8.3, claude / agy version"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue and steps to reproduce. Redact any personal paths or tokens before pasting diagnostics.
+    validations:
+      required: true
